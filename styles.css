@@ -501,6 +501,53 @@ figure {
   letter-spacing: -0.01em;
 }
 
+.hero-byline {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin: 24px 0 0;
+}
+
+.byline-label {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.byline-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 27px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-decoration: none;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.byline-name .icon-arrow {
+  width: 11px;
+  height: 11px;
+  color: var(--orange);
+}
+
+.byline-name:hover {
+  color: var(--orange-deep);
+  border-color: var(--orange);
+}
+
+.byline-name:hover .icon-arrow {
+  transform: translate(2px, -2px);
+}
+
 /* ---------- Device ---------- */
 
 .hero-device {
