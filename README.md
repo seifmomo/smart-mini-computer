@@ -58,4 +58,6 @@ The browser simulator is a replica of the interface, not the actual firmware. Th
 
 ## Credits
 
+Designed & built by **Seif Eldin** — [GitHub](https://github.com/seifmomo) · [LinkedIn](https://www.linkedin.com/in/seif-said-a9441b366/).
+
 Embedded Systems project, 2026. Built with an Arduino UNO R3, a keypad and a lot of jumper wires.
