@@ -162,7 +162,7 @@ figure {
   max-width: 1440px;
   margin: 0 auto;
   padding: 0 var(--gutter);
-  height: 72px;
+  height: 76px;
   display: flex;
   align-items: center;
   gap: 32px;
@@ -247,55 +247,55 @@ figure {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 4px;
+  gap: 5px;
   flex: none;
   padding-left: 24px;
-  border-left: 1px solid var(--line);
+  border-left: 2px solid var(--orange);
   white-space: nowrap;
 }
 
 .maker-top {
   display: flex;
   align-items: baseline;
-  gap: 7px;
+  gap: 8px;
   margin: 0;
 }
 
 .maker-label {
   font-family: var(--mono);
-  font-size: 7.5px;
-  letter-spacing: 0.14em;
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 .maker-name {
   font-family: var(--serif);
   font-style: italic;
-  font-size: 19px;
-  line-height: 1;
-  letter-spacing: -0.01em;
+  font-size: 26px;
+  line-height: 0.95;
+  letter-spacing: -0.015em;
   color: var(--ink);
 }
 
 .maker-links {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 16px;
 }
 
 .maker-links a {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   padding-bottom: 1px;
   border-bottom: 1px solid transparent;
   font-family: var(--mono);
-  font-size: 8px;
-  letter-spacing: 0.09em;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   text-decoration: none;
-  color: var(--ink-2);
+  color: var(--ink);
   transition: color 0.18s ease, border-color 0.18s ease;
 }
 
@@ -305,8 +305,8 @@ figure {
 }
 
 .maker-links .icon-arrow {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   color: var(--orange);
 }
 
@@ -394,26 +394,27 @@ figure {
 .mobile-nav-maker {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 10px;
   margin: 0;
-  padding: 15px var(--gutter) 16px;
+  padding: 18px var(--gutter) 19px;
   border-top: 1px solid var(--line);
   background: var(--paper-deep);
+  box-shadow: inset 3px 0 0 var(--orange);
 }
 
 .mobile-nav-maker span {
   font-family: var(--mono);
-  font-size: 8px;
-  letter-spacing: 0.14em;
+  font-size: 8.5px;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 .mobile-nav-maker strong {
   font-family: var(--serif);
   font-style: italic;
   font-weight: 400;
-  font-size: 20px;
+  font-size: 26px;
   line-height: 1;
   color: var(--ink);
 }
@@ -2717,7 +2718,16 @@ figure {
   }
 
   .header-maker {
-    padding-left: 18px;
+    padding-left: 16px;
+    gap: 4px;
+  }
+
+  .maker-label {
+    display: none;
+  }
+
+  .maker-name {
+    font-size: 24px;
   }
 
   .hardware-grid {
@@ -2732,6 +2742,14 @@ figure {
 @media (max-width: 980px) {
   .desktop-nav {
     display: none;
+  }
+
+  .header-maker {
+    padding-left: 20px;
+  }
+
+  .maker-label {
+    display: inline;
   }
 
   .nav-toggle {
