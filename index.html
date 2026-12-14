@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Mini Computer — Arduino UNO Project</title>
+  <meta name="description" content="A calculator, a menu system and a servo-driven password lock on one Arduino UNO R3. Pin map, wiring notes, code, and a live browser replica.">
+  <meta name="theme-color" content="#f1ece1">
+  <meta property="og:title" content="Smart Mini Computer — Arduino UNO Project">
+  <meta property="og:description" content="One board. Three jobs. A calculator, a menu system and a password lock on an Arduino UNO R3.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Smart Mini Computer, back to top">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-text">Smart Mini Computer</span>
+        <span class="brand-tag">UNO / 01</span>
+      </a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="#overview">Overview</a>
+        <a href="#hardware">Hardware</a>
+        <a href="#pinmap">Pin map</a>
+        <a href="#wiring">Wiring</a>
+        <a href="#software">Software</a>
+        <a href="#notes">Notes</a>
+      </nav>
+      <a class="header-cta" href="https://github.com/seifmomo/smart-mini-computer" target="_blank" rel="noopener">
+        GitHub <svg class="icon-arrow arrow-ne" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobileNav">
+        <span class="nav-toggle-label">Menu</span>
+        <span class="nav-toggle-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+      <a href="#overview">01 — Overview</a>
+      <a href="#hardware">02 — Hardware</a>
+      <a href="#pinmap">03 — Pin map</a>
+      <a href="#wiring">04 — Wiring</a>
+      <a href="#software">05 — Software</a>
+      <a href="#notes">06 — Notes</a>
+      <a href="https://github.com/seifmomo/smart-mini-computer" target="_blank" rel="noopener">GitHub <svg class="icon-arrow arrow-ne" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-copy reveal">
+        <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> Embedded Systems Project · Arduino UNO R3</p>
+        <h1>One board.<br>Three jobs.<br><em>A very small computer.</em></h1>
+        <p class="lead">A calculator, a menu system and a servo-locked door — sharing one Arduino UNO, one 3×4 keypad and one 16×2 LCD.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#simulator">Boot the demo <svg class="icon-arrow arrow-se" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5 9.5 9.5M9.5 4v5.5H4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn btn-ghost" href="#overview">Read the build notes</a>
+        </div>
+        <dl class="hero-stats">
+          <div><dt>Functions</dt><dd>03</dd></div>
+          <div><dt>Keys</dt><dd>12</dd></div>
+          <div><dt>Display</dt><dd>16×2</dd></div>
+          <div><dt>States</dt><dd>06</dd></div>
+        </dl>
+      </div>
+
+      <div class="hero-device reveal" id="simulator" tabindex="0" aria-label="Interactive simulator. Use the keypad buttons or your keyboard: digits, star for menu, hash to confirm.">
+        <div class="device">
+          <div class="device-top">
+            <span class="device-code">SMC—01</span>
+            <span class="power"><i aria-hidden="true"></i> Power</span>
+          </div>
+
+          <div class="lcd-wrap">
+            <div class="lcd" role="status" aria-live="polite">
+              <div class="lcd-line" id="lcdLine1">1.Calculator</div>
+              <div class="lcd-line" id="lcdLine2">2.Password Lock</div>
+              <div class="lcd-glare" aria-hidden="true"></div>
+            </div>
+            <div class="lcd-meta"><span>16×2 / I²C</span><span id="lcdMode">Menu</span></div>
+          </div>
+
+          <div class="status-row">
+            <div class="led-unit"><span class="led led-green" id="greenLed" aria-hidden="true"></span><span>Grant</span></div>
+            <div class="led-unit"><span class="led led-red" id="redLed" aria-hidden="true"></span><span>Deny</span></div>
+            <div class="buzzer-unit"><span class="buzzer" id="buzzerIcon" aria-hidden="true"></span><span>Buzz</span></div>
+            <div class="servo-unit">
+              <svg class="servo-gauge" viewBox="0 0 60 46" aria-hidden="true">
+                <path d="M9 39 A23 23 0 0 1 51 39" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="2" stroke-dasharray="2 3"/>
+                <g id="servoNeedle"><line x1="30" y1="39" x2="30" y2="20" stroke="#e4b04a" stroke-width="2.5" stroke-linecap="round"/></g>
+                <circle cx="30" cy="39" r="2.6" fill="#e4b04a"/>
+              </svg>
+              <span>Lock <b id="servoAngle">30°</b></span>
+            </div>
+          </div>
+
+          <div class="keypad" role="group" aria-label="Keypad">
+            <button class="key" type="button" data-key="1" tabindex="-1">1</button>
+            <button class="key" type="button" data-key="2" tabindex="-1">2</button>
+            <button class="key" type="button" data-key="3" tabindex="-1">3</button>
+            <button class="key" type="button" data-key="4" tabindex="-1">4</button>
+            <button class="key" type="button" data-key="5" tabindex="-1">5</button>
+            <button class="key" type="button" data-key="6" tabindex="-1">6</button>
+            <button class="key" type="button" data-key="7" tabindex="-1">7</button>
+            <button class="key" type="button" data-key="8" tabindex="-1">8</button>
+            <button class="key" type="button" data-key="9" tabindex="-1">9</button>
+            <button class="key key-accent" type="button" data-key="*" tabindex="-1" aria-label="Star, return to menu">*</button>
+            <button class="key" type="button" data-key="0" tabindex="-1">0</button>
+            <button class="key key-accent" type="button" data-key="#" tabindex="-1" aria-label="Hash, confirm">#</button>
+          </div>
+
+          <div class="device-foot">
+            <span>3×4 Matrix</span>
+            <button class="link-btn" type="button" id="resetSim">Reset</button>
+            <span>ATmega328P</span>
+          </div>
+        </div>
+        <p class="device-hint">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          Live replica. Press a key or use your keyboard.
+          <span class="hint-demos">Try <button type="button" data-demo="lock">2 → 1234 → #</button> or <button type="button" data-demo="calc">1 → 25 + 15</button></span>
+        </p>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="marquee">
+        <div class="marquee-group">
+          <span>Calculator</span><span class="sep">//</span><span>Menu system</span><span class="sep">//</span><span>Password lock</span><span class="sep">//</span><span>ATmega328P</span><span class="sep">//</span><span>3×4 keypad</span><span class="sep">//</span><span>16×2 I²C LCD</span><span class="sep">//</span><span>SG90 servo</span><span class="sep">//</span><span>220Ω resistors</span><span class="sep">//</span><span>Common ground</span><span class="sep">//</span>
+        </div>
+        <div class="marquee-group">
+          <span>Calculator</span><span class="sep">//</span><span>Menu system</span><span class="sep">//</span><span>Password lock</span><span class="sep">//</span><span>ATmega328P</span><span class="sep">//</span><span>3×4 keypad</span><span class="sep">//</span><span>16×2 I²C LCD</span><span class="sep">//</span><span>SG90 servo</span><span class="sep">//</span><span>220Ω resistors</span><span class="sep">//</span><span>Common ground</span><span class="sep">//</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="section overview" id="overview">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-label"><span>01</span> Overview</p>
+          <div class="section-intro">
+            <h2>Three tools. One interface. <em>No confusion.</em></h2>
+            <p>The whole project rests on a simple idea: reuse the same twelve keys for everything. A finite state machine decides what each press means, so the calculator and the lock never step on each other.</p>
+          </div>
+        </div>
+
+        <div class="system-grid reveal">
+          <article class="system-card">
+            <p class="card-label">Input / 01</p>
+            <h3>3×4 matrix keypad</h3>
+            <p>Twelve keys, seven signal wires. The Keypad library scans rows and columns to find the exact intersection that was pressed.</p>
+            <div class="mini-keypad" aria-hidden="true">
+              <span>1</span><span>2</span><span>3</span>
+              <span>4</span><span>5</span><span>6</span>
+              <span>7</span><span>8</span><span>9</span>
+              <span>*</span><span>0</span><span>#</span>
+            </div>
+            <ul class="card-tags"><li>12 keys</li><li>7 wires</li><li>No 5V pin</li></ul>
+          </article>
+
+          <article class="system-card is-core">
+            <p class="card-label">Process / 02</p>
+            <h3>Arduino UNO R3</h3>
+            <p>An ATmega328P at 16 MHz runs a six-state program. It reads one key, updates the state, and writes the right thing to the display and outputs.</p>
+            <div class="core-chip" aria-hidden="true">
+              <span class="chip-label">ATmega328P</span>
+              <span class="chip-pins" aria-hidden="true"></span>
+              <span class="chip-pins right" aria-hidden="true"></span>
+            </div>
+            <ul class="card-tags"><li>C / C++</li><li>6 states</li><li>32 KB flash</li></ul>
+          </article>
+
+          <article class="system-card">
+            <p class="card-label">Output / 03</p>
+            <h3>Four ways to answer</h3>
+            <p>Text for menus and results, motion for the lock, light for status, and sound for a rejected password.</p>
+            <ul class="output-list">
+              <li><i class="dot dot-lcd" aria-hidden="true"></i><span>LCD 16×2</span><b>text</b></li>
+              <li><i class="dot dot-servo" aria-hidden="true"></i><span>SG90 servo</span><b>motion</b></li>
+              <li><i class="dot dot-led" aria-hidden="true"></i><span>Green / red LEDs</span><b>status</b></li>
+              <li><i class="dot dot-buzzer" aria-hidden="true"></i><span>Buzzer</span><b>alarm</b></li>
+            </ul>
+            <ul class="card-tags"><li>2 data wires</li><li>3 s unlock</li></ul>
+          </article>
+        </div>
+
+        <div class="overview-foot reveal">
+          <blockquote>“The same twelve keys do different jobs depending on the state — that is the whole trick.”</blockquote>
+          <div class="overview-note">
+            <p>The menu is the only place where a key chooses a tool. Once inside the calculator or the lock, the program knows what to expect. Pressing <kbd>*</kbd> always brings you home.</p>
+            <p class="mono-note">Read keys → update state → drive outputs. Repeat.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section hardware" id="hardware">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-label"><span>02</span> Hardware</p>
+          <div class="section-intro">
+            <h2>A short bill of materials. <em>Nothing exotic.</em></h2>
+            <p>Everything is a standard 5&nbsp;V part. The one deliberate upgrade is a separate adapter for the servo, so the motor does not drag the Arduino down when it moves.</p>
+          </div>
+        </div>
+
+        <div class="hardware-grid">
+          <div class="table-wrap reveal">
+            <table class="bom">
+              <caption class="sr-only">Bill of materials</caption>
+              <thead>
+                <tr><th scope="col">Qty</th><th scope="col">Component</th><th scope="col">Spec</th><th scope="col">Job</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="qty">×1</td>
+                  <td><span class="part-name">Arduino UNO R3</span><span class="part-sub">Microcontroller board</span></td>
+                  <td class="spec">ATmega328P · 16 MHz · 5 V</td>
+                  <td class="role">The brain, the I/O and the state machine</td>
+                </tr>
+                <tr>
+                  <td class="qty">×1</td>
+                  <td><span class="part-name">3×4 matrix keypad</span><span class="part-sub">Membrane, 12 keys</span></td>
+                  <td class="spec">4 rows · 3 columns</td>
+                  <td class="role">Shared input for every function</td>
+                </tr>
+                <tr>
+                  <td class="qty">×1</td>
+                  <td><span class="part-name">LCD 16×2 + I²C backpack</span><span class="part-sub">Character display</span></td>
+                  <td class="spec">2 lines × 16 chars · SDA / SCL</td>
+                  <td class="role">Menus, entries and results</td>
+                </tr>
+                <tr>
+                  <td class="qty">×1</td>
+                  <td><span class="part-name">SG90 micro servo</span><span class="part-sub">Tower Pro</span></td>
+                  <td class="spec">30° closed · 120° open</td>
+                  <td class="role">The mechanical door-lock arm</td>
+                </tr>
+                <tr>
+                  <td class="qty">×1</td>
+                  <td><span class="part-name">Passive buzzer</span><span class="part-sub">Three-pin module</span></td>
+                  <td class="spec">2 kHz tone · D12</td>
+                  <td class="role">Three-beep rejection alarm</td>
+                </tr>
+                <tr>
+                  <td class="qty">×2</td>
+                  <td><span class="part-name">LEDs + 220 Ω resistors</span><span class="part-sub">One green, one red</span></td>
+                  <td class="spec">≈ 13.6 mA per LED</td>
+                  <td class="role">Granted / denied status</td>
+                </tr>
+                <tr>
+                  <td class="qty">×1</td>
+                  <td><span class="part-name">Breadboard + jumpers</span><span class="part-sub">Solderless build</span></td>
+                  <td class="spec">830 tie points</td>
+                  <td class="role">Prototype without soldering</td>
+                </tr>
+                <tr>
+                  <td class="qty">×1</td>
+                  <td><span class="part-name">5 V / 2 A adapter</span><span class="part-sub">External supply</span></td>
+                  <td class="spec">Servo only · shared ground</td>
+                  <td class="role">Keeps the UNO stable when the servo moves</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="table-foot">All logic runs at 5&nbsp;V. The adapter powers the servo only — never the Arduino’s 5&nbsp;V pin.</p>
+          </div>
+
+          <aside class="note-card reveal">
+            <p class="note-label">Build note / 01</p>
+            <h3>Why the UNO?</h3>
+            <p>It has just enough pins, a familiar toolchain and mature libraries for every part in the box. No custom PCB, no soldering, no surprises.</p>
+            <ul class="check-list">
+              <li>Digital pins cover the keypad, LEDs, buzzer and servo.</li>
+              <li>A4 / A5 are the dedicated I²C pins for the LCD.</li>
+              <li>32 KB flash is plenty for six states.</li>
+              <li>Every part can be replaced from a starter kit.</li>
+            </ul>
+            <div class="note-foot"><span>Rev. 1.0</span><span>5 V logic</span></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section pinmap dark" id="pinmap">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-label"><span>03</span> Pin map</p>
+          <div class="section-intro">
+            <h2>Every wire has <em>one job.</em></h2>
+            <p>Hover a row to find its pin on the board. D0, D1 and D13 are left free — D0/D1 are the serial lines, and there is simply no reason to use D13.</p>
+          </div>
+        </div>
+
+        <div class="pin-grid">
+          <div class="pin-table-wrap reveal">
+            <table class="pin-table">
+              <caption class="sr-only">Arduino pin assignments</caption>
+              <thead>
+                <tr><th scope="col">Pin</th><th scope="col">Connects to</th><th scope="col">Type</th></tr>
+              </thead>
+              <tbody>
+                <tr data-pins="D2,D3,D4,D5">
+                  <td class="pin-code">D2 — D5</td>
+                  <td>Keypad rows R1 — R4</td>
+                  <td><span class="pin-type input"><i></i>Input</span></td>
+                </tr>
+                <tr data-pins="D6,D7,D8">
+                  <td class="pin-code">D6 — D8</td>
+                  <td>Keypad columns C1 — C3</td>
+                  <td><span class="pin-type input"><i></i>Input</span></td>
+                </tr>
+                <tr data-pins="D9">
+                  <td class="pin-code">D9</td>
+                  <td>Green LED, through 220 Ω</td>
+                  <td><span class="pin-type output"><i></i>Output</span></td>
+                </tr>
+                <tr data-pins="D10">
+                  <td class="pin-code">D10</td>
+                  <td>Servo signal (orange wire)</td>
+                  <td><span class="pin-type output"><i></i>Output</span></td>
+                </tr>
+                <tr data-pins="D11">
+                  <td class="pin-code">D11</td>
+                  <td>Red LED, through 220 Ω</td>
+                  <td><span class="pin-type output"><i></i>Output</span></td>
+                </tr>
+                <tr data-pins="D12">
+                  <td class="pin-code">D12</td>
+                  <td>Buzzer signal (S pin)</td>
+                  <td><span class="pin-type output"><i></i>Output</span></td>
+                </tr>
+                <tr data-pins="A4,A5">
+                  <td class="pin-code">A4 / A5</td>
+                  <td>LCD SDA / SCL</td>
+                  <td><span class="pin-type data"><i></i>Data</span></td>
+                </tr>
+                <tr data-pins="5V,GND">
+                  <td class="pin-code">5V / GND</td>
+                  <td>LCD power and reference</td>
+                  <td><span class="pin-type power"><i></i>Power</span></td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="pin-foot">Pin choice is organisational, not magical. Any free digital pin would work for the LEDs, buzzer or servo.</p>
+          </div>
+
+          <div class="board-stage reveal">
+            <svg class="board-svg" viewBox="0 0 560 420" role="img" aria-label="Simplified Arduino UNO board showing the pins used in this project">
+              <defs>
+                <linearGradient id="boardGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#0d6b57"/>
+                  <stop offset="1" stop-color="#084c3f"/>
+                </linearGradient>
+                <filter id="pinGlow" x="-200%" y="-200%" width="500%" height="500%">
+                  <feGaussianBlur stdDeviation="3" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+
+              <rect x="70" y="50" width="420" height="320" rx="16" fill="url(#boardGrad)" stroke="#063a31" stroke-width="2"/>
+              <rect x="82" y="62" width="396" height="296" rx="10" fill="none" stroke="rgba(255,255,255,.16)" stroke-dasharray="1 5"/>
+
+              <g class="board-hardware">
+                <rect x="46" y="82" width="54" height="48" rx="2" fill="#b9b3a4" stroke="#7c776b"/>
+                <rect x="52" y="88" width="42" height="36" rx="1" fill="#8e897c"/>
+                <rect x="46" y="150" width="54" height="44" rx="4" fill="#171813" stroke="#3a3b33"/>
+                <circle cx="73" cy="172" r="13" fill="#0b0b09" stroke="#45463d"/>
+                <circle cx="108" cy="108" r="8" fill="#c94a2e" stroke="#7e2b1a"/>
+                <rect x="245" y="168" width="96" height="86" rx="3" fill="#181913" stroke="#2c2d25"/>
+                <g fill="#c9c4b8">
+                  <rect x="238" y="176" width="7" height="4"/><rect x="238" y="186" width="7" height="4"/><rect x="238" y="196" width="7" height="4"/><rect x="238" y="206" width="7" height="4"/><rect x="238" y="216" width="7" height="4"/><rect x="238" y="226" width="7" height="4"/><rect x="238" y="236" width="7" height="4"/>
+                  <rect x="341" y="176" width="7" height="4"/><rect x="341" y="186" width="7" height="4"/><rect x="341" y="196" width="7" height="4"/><rect x="341" y="206" width="7" height="4"/><rect x="341" y="216" width="7" height="4"/><rect x="341" y="226" width="7" height="4"/><rect x="341" y="236" width="7" height="4"/>
+                </g>
+                <rect x="386" y="192" width="42" height="24" rx="6" fill="#c9c4b8" stroke="#8e897c"/>
+                <rect x="386" y="244" width="26" height="18" rx="3" fill="#171813" stroke="#3a3b33"/>
+                <circle cx="445" cy="100" r="5" fill="#2f7a5b" stroke="#0a3a2f"/>
+                <circle cx="463" cy="100" r="5" fill="#2f7a5b" stroke="#0a3a2f"/>
+                <path d="M170 190 H238 M341 210 H386 M170 280 H245 M341 280 H430 M170 120 H230" stroke="rgba(255,255,255,.1)" stroke-width="1.5"/>
+              </g>
+
+              <text x="112" y="330" fill="rgba(255,255,255,.6)" font-family="Instrument Sans, sans-serif" font-size="17" font-weight="600" letter-spacing="2.5">ARDUINO UNO</text>
+              <text x="112" y="348" fill="rgba(255,255,255,.32)" font-family="IBM Plex Mono, monospace" font-size="8" letter-spacing="1.5">SMC—01 / REV 1.0</text>
+              <text x="293" y="214" text-anchor="middle" fill="#b7b2a4" font-family="IBM Plex Mono, monospace" font-size="8">ATmega328P</text>
+              <text x="293" y="226" text-anchor="middle" fill="rgba(255,255,255,.35)" font-family="IBM Plex Mono, monospace" font-size="6">16 MHz · 5V</text>
+
+              <g class="header-strip">
+                <rect x="100" y="28" width="360" height="22" rx="3" fill="#171813"/>
+                <rect x="100" y="370" width="360" height="22" rx="3" fill="#171813"/>
+              </g>
+
+              <g class="board-pin" data-pin="D2">
+                <rect x="106" y="6" width="24" height="44" fill="transparent"/>
+                <circle cx="118" cy="39" r="4.5"/>
+                <text x="118" y="17" text-anchor="middle">D2</text>
+              </g>
+              <g class="board-pin" data-pin="D3">
+                <rect x="136" y="6" width="24" height="44" fill="transparent"/>
+                <circle cx="148" cy="39" r="4.5"/>
+                <text x="148" y="17" text-anchor="middle">D3</text>
+              </g>
+              <g class="board-pin" data-pin="D4">
+                <rect x="166" y="6" width="24" height="44" fill="transparent"/>
+                <circle cx="178" cy="39" r="4.5"/>
+                <text x="178" y="17" text-anchor="middle">D4</text>
+              </g>
+              <g class="board-pin" data-pin="D5">
+                <rect x="196" y="6" width="24" height="44" fill="transparent"/>
+                <circle cx="208" cy="39" r="4.5"/>
+                <text x="208" y="17" text-anchor="middle">D5</text>
+              </g>
+              <g class="board-pin" data-pin="D6">
+                <rect x="226" y="6" width="24" height="44" fill="transparent"/>
+                <circle cx="238" cy="39" r="4.5"/>
+                <text x="238" y="17" text-anchor="middle">D6</text>
+              </g>
+              <g class="board-pin" data-pin="D7">
+                <rect x="256" y="6" width="24" height="44" fill="transparent"/>
+                <circle cx="268" cy="39" r="4.5"/>
+                <text x="268" y="17" text-anchor="middle">D7</text>
+              </g>
+              <g class="board-pin" data-pin="D8">
+                <rect x="286" y="6" width="24" height="44" fill="transparent"/>
+                <circle cx="298" cy="39" r="4.5"/>
+                <text x="298" y="17" text-anchor="middle">D8</text>
+              </g>
+              <g class="board-pin" data-pin="D9">
+                <rect x="316" y="6" width="24" height="44" fill="transparent"/>
+                <circle cx="328" cy="39" r="4.5"/>
+                <text x="328" y="17" text-anchor="middle">D9</text>
+              </g>
+              <g class="board-pin" data-pin="D10">
+                <rect x="346" y="6" width="24" height="44" fill="transparent"/>
+                <circle cx="358" cy="39" r="4.5"/>
+                <text x="358" y="17" text-anchor="middle">D10</text>
+              </g>
+              <g class="board-pin" data-pin="D11">
+                <rect x="376" y="6" width="24" height="44" fill="transparent"/>
+                <circle cx="388" cy="39" r="4.5"/>
+                <text x="388" y="17" text-anchor="middle">D11</text>
+              </g>
+              <g class="board-pin" data-pin="D12">
+                <rect x="406" y="6" width="24" height="44" fill="transparent"/>
+                <circle cx="418" cy="39" r="4.5"/>
+                <text x="418" y="17" text-anchor="middle">D12</text>
+              </g>
+
+              <g class="board-pin" data-pin="A4">
+                <rect x="178" y="366" width="24" height="50" fill="transparent"/>
+                <circle cx="190" cy="381" r="4.5"/>
+                <text x="190" y="408" text-anchor="middle">A4</text>
+              </g>
+              <g class="board-pin" data-pin="A5">
+                <rect x="208" y="366" width="24" height="50" fill="transparent"/>
+                <circle cx="220" cy="381" r="4.5"/>
+                <text x="220" y="408" text-anchor="middle">A5</text>
+              </g>
+              <g class="board-pin" data-pin="5V">
+                <rect x="318" y="366" width="24" height="50" fill="transparent"/>
+                <circle cx="330" cy="381" r="4.5"/>
+                <text x="330" y="408" text-anchor="middle">5V</text>
+              </g>
+              <g class="board-pin" data-pin="GND">
+                <rect x="348" y="366" width="30" height="50" fill="transparent"/>
+                <circle cx="363" cy="381" r="4.5"/>
+                <text x="363" y="408" text-anchor="middle">GND</text>
+              </g>
+            </svg>
+            <p class="board-caption"><span class="caption-key" aria-hidden="true"></span> Highlighted pins are the ones the sketch uses. Board drawing is simplified.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wiring" id="wiring">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-label"><span>04</span> Wiring</p>
+          <div class="section-intro">
+            <h2>Rules of the <em>breadboard.</em></h2>
+            <p>Five minutes of wiring discipline saves an hour of debugging. Ground first, resistors always, and the servo gets its own supply.</p>
+          </div>
+        </div>
+
+        <div class="wiring-grid">
+          <article class="wire-card reveal">
+            <div class="wire-top"><span class="wire-tag">Power / 01</span><span class="wire-swatch swatch-blue" aria-hidden="true"></span></div>
+            <h3>Common ground first.</h3>
+            <p>Every component needs the same electrical reference. The blue rail collects the Arduino GND, the adapter negative, both LED cathodes, the buzzer negative and the servo’s brown wire.</p>
+            <ul class="ground-list">
+              <li>Arduino GND</li><li>Adapter −</li><li>Green LED −</li><li>Red LED −</li><li>Buzzer −</li><li>Servo brown</li>
+            </ul>
+            <p class="micro-note">If the rail is split, bridge the two halves with a jumper. Colour alone does not connect anything.</p>
+          </article>
+
+          <article class="wire-card reveal">
+            <div class="wire-top"><span class="wire-tag">Feedback / 02</span><span class="wire-swatch swatch-orange" aria-hidden="true"></span></div>
+            <h3>LEDs need 220 Ω.</h3>
+            <p>One resistor per LED, in series, before or after the diode. It limits current to a safe value and keeps the Arduino pin under its recommended 20 mA.</p>
+            <div class="circuit" aria-label="Circuit path: D9 through 220 ohms to LED to ground">
+              <span class="circuit-pin">D9</span><span class="circuit-line" aria-hidden="true"></span><span class="resistor">220Ω</span><span class="circuit-line" aria-hidden="true"></span><span class="led-shape" aria-hidden="true"></span><span class="circuit-line" aria-hidden="true"></span><span class="circuit-pin">GND</span>
+            </div>
+            <p class="formula">I = (5 − 2) ÷ 220 ≈ <b>13.6 mA</b></p>
+            <p class="micro-note">Green LED → D9. Red LED → D11. Long leg is the anode (+).</p>
+          </article>
+
+          <article class="wire-card reveal">
+            <div class="wire-top"><span class="wire-tag">Motion / 03</span><span class="wire-swatch swatch-yellow" aria-hidden="true"></span></div>
+            <h3>Servo on its own supply.</h3>
+            <p>The SG90 can pull enough current to brown out the UNO mid-move. Power it from the 5&nbsp;V / 2&nbsp;A adapter, keep the signal on D10, and join the grounds.</p>
+            <div class="servo-wires">
+              <div><i class="wire-dot orange" aria-hidden="true"></i><span>Signal</span><b>D10</b></div>
+              <div><i class="wire-dot red" aria-hidden="true"></i><span>Power</span><b>Adapter +</b></div>
+              <div><i class="wire-dot brown" aria-hidden="true"></i><span>Ground</span><b>Blue rail</b></div>
+            </div>
+            <p class="micro-note warn-note">Never connect the adapter positive to the Arduino 5&nbsp;V pin.</p>
+          </article>
+
+          <article class="wire-card reveal">
+            <div class="wire-top"><span class="wire-tag">Display / 04</span><span class="wire-swatch swatch-green" aria-hidden="true"></span></div>
+            <h3>I²C keeps it tidy.</h3>
+            <p>The backpack turns a fistful of parallel LCD pins into four wires. SDA and SCL are the dedicated I²C pair on the UNO — A4 and A5.</p>
+            <div class="i2c-list">
+              <div><span>VCC</span><span class="i2c-arrow" aria-hidden="true">→</span><b>5V</b></div>
+              <div><span>GND</span><span class="i2c-arrow" aria-hidden="true">→</span><b>GND</b></div>
+              <div><span>SDA</span><span class="i2c-arrow" aria-hidden="true">→</span><b>A4</b></div>
+              <div><span>SCL</span><span class="i2c-arrow" aria-hidden="true">→</span><b>A5</b></div>
+            </div>
+            <p class="micro-note">The LCD is powered directly from the Arduino; its ground does not need the blue rail.</p>
+          </article>
+        </div>
+
+        <div class="warning-strip reveal">
+          <span class="warning-icon" aria-hidden="true">!</span>
+          <p><strong>Before you move a wire:</strong> unplug USB and the adapter. The servo’s red wire and the adapter positive share a row for a reason — not a suggestion.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section software" id="software">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-label"><span>05</span> Software</p>
+          <div class="section-intro">
+            <h2>One loop. <em>Six states.</em></h2>
+            <p><code>setup()</code> runs once and gets the hardware ready. <code>loop()</code> runs forever, reading one key at a time and asking the state machine what that key means right now.</p>
+          </div>
+        </div>
+
+        <div class="fsm reveal">
+          <div class="fsm-head">
+            <span class="mono-label">Finite state machine</span>
+            <span class="mono-label dim">Press * to return to menu</span>
+          </div>
+          <div class="fsm-scroll">
+            <div class="fsm-track">
+              <div class="state"><span>01</span><strong>Menu</strong><small>pick a tool</small></div>
+              <span class="fsm-arrow" aria-hidden="true">→</span>
+              <div class="state"><span>02</span><strong>First number</strong><small>digits + #</small></div>
+              <span class="fsm-arrow" aria-hidden="true">→</span>
+              <div class="state"><span>03</span><strong>Operator</strong><small>1 + · 2 − · 3 × · 4 ÷</small></div>
+              <span class="fsm-arrow" aria-hidden="true">→</span>
+              <div class="state"><span>04</span><strong>Second number</strong><small>digits + #</small></div>
+              <span class="fsm-arrow" aria-hidden="true">→</span>
+              <div class="state"><span>05</span><strong>Result</strong><small># to retry</small></div>
+            </div>
+          </div>
+          <div class="fsm-branch">
+            <span class="branch-label">Menu + key 2</span>
+            <span class="fsm-arrow" aria-hidden="true">↳</span>
+            <div class="state state-lock"><span>06</span><strong>Password lock</strong><small>1234 + # to open</small></div>
+            <span class="branch-note">Correct: green LED, servo 120° for 3 s. Wrong: red LED + three beeps.</span>
+          </div>
+        </div>
+
+        <div class="software-grid">
+          <div class="code-window reveal">
+            <div class="code-bar">
+              <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="code-file">smart_mini_computer.ino</span>
+              <span class="code-lang">C++</span>
+            </div>
+            <div class="code-tabs" role="tablist" aria-label="Code examples">
+              <button class="code-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="panel-loop" id="tab-loop" data-tab="loop">loop()</button>
+              <button class="code-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-calc" id="tab-calc" data-tab="calc" tabindex="-1">calculate()</button>
+              <button class="code-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-lock" id="tab-lock" data-tab="lock" tabindex="-1">checkPassword()</button>
+            </div>
+
+            <div class="code-panel is-active" id="panel-loop" role="tabpanel" aria-labelledby="tab-loop">
+<pre><code><span class="c">// loop(): read one key, then act on the current state</span>
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="k">char</span> key = keypad.<span class="f">getKey</span>();
+  <span class="k">if</span> (!key) <span class="k">return</span>;
+
+  <span class="k">if</span> (key == <span class="s">'*'</span>) {        <span class="c">// always back to the menu</span>
+    <span class="f">menu</span>();
+    <span class="k">return</span>;
+  }
+
+  <span class="k">switch</span> (state) {
+    <span class="k">case</span> MENU_STATE:
+      <span class="k">if</span> (key == <span class="s">'1'</span>) <span class="f">startCalculator</span>();
+      <span class="k">if</span> (key == <span class="s">'2'</span>) <span class="f">startLock</span>();
+      <span class="k">break</span>;
+
+    <span class="c">// FIRST_STATE · OPERATOR_STATE</span>
+    <span class="c">// SECOND_STATE · RESULT_STATE</span>
+    <span class="c">// LOCK_STATE all live here</span>
+  }
+}</code></pre>
+            </div>
+
+            <div class="code-panel" id="panel-calc" role="tabpanel" aria-labelledby="tab-calc" hidden>
+<pre><code><span class="c">// Numbers are stored as text, converted with atof()</span>
+<span class="k">void</span> <span class="f">calculate</span>() {
+  <span class="k">float</span> second = <span class="f">atof</span>(entry);
+  <span class="k">float</span> result = <span class="n">0</span>;
+  state = RESULT_STATE;
+
+  <span class="k">if</span> (operation == <span class="s">'/'</span> &amp;&amp; second == <span class="n">0</span>) {
+    <span class="f">show</span>(<span class="s">"Cannot divide"</span>, <span class="s">"by zero. #Retry"</span>);
+    <span class="k">return</span>;
+  }
+
+  <span class="k">switch</span> (operation) {
+    <span class="k">case</span> <span class="s">'+'</span>: result = firstNumber + second; <span class="k">break</span>;
+    <span class="k">case</span> <span class="s">'-'</span>: result = firstNumber - second; <span class="k">break</span>;
+    <span class="k">case</span> <span class="s">'*'</span>: result = firstNumber * second; <span class="k">break</span>;
+    <span class="k">case</span> <span class="s">'/'</span>: result = firstNumber / second; <span class="k">break</span>;
+  }
+
+  lcd.<span class="f">setCursor</span>(<span class="n">0</span>, <span class="n">1</span>);
+  lcd.<span class="f">print</span>(result, <span class="n">2</span>);   <span class="c">// two decimal places</span>
+}</code></pre>
+            </div>
+
+            <div class="code-panel" id="panel-lock" role="tabpanel" aria-labelledby="tab-lock" hidden>
+<pre><code><span class="c">// The password is compared as a string with strcmp()</span>
+<span class="k">if</span> (<span class="f">strcmp</span>(entry, PASSWORD) == <span class="n">0</span>) {
+  <span class="f">show</span>(<span class="s">"Access Granted"</span>, <span class="s">"Door Open"</span>);
+  <span class="f">digitalWrite</span>(GREEN_LED, HIGH);
+  lockServo.<span class="f">write</span>(SERVO_OPEN_ANGLE);
+  <span class="f">delay</span>(<span class="n">3000</span>);
+  lockServo.<span class="f">write</span>(SERVO_CLOSED_ANGLE);
+} <span class="k">else</span> {
+  <span class="f">show</span>(<span class="s">"Access Denied"</span>, <span class="s">"Wrong Password"</span>);
+  <span class="f">digitalWrite</span>(RED_LED, HIGH);
+  <span class="k">for</span> (<span class="k">byte</span> i = <span class="n">0</span>; i &lt; <span class="n">3</span>; i++) {
+    <span class="f">tone</span>(BUZZER_PIN, <span class="n">2000</span>, <span class="n">150</span>);
+    <span class="f">delay</span>(<span class="n">300</span>);
+  }
+}</code></pre>
+            </div>
+
+            <div class="code-foot">
+              <span>Arduino IDE · AVR C++</span>
+              <a href="assets/smart_mini_computer.ino" download>Download .ino <svg class="icon-arrow arrow-se" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5 9.5 9.5M9.5 4v5.5H4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            </div>
+          </div>
+
+          <aside class="libraries reveal">
+            <p class="mono-label">Libraries on the bench</p>
+            <ul class="library-list">
+              <li><code>Wire.h</code><span>I²C transport for the LCD</span></li>
+              <li><code>Keypad.h</code><span>Scans the 3×4 matrix</span></li>
+              <li><code>hd44780_I2Cexp.h</code><span>Drives the I²C backpack</span></li>
+              <li><code>Servo.h</code><span>Maps angles to control pulses</span></li>
+              <li><code>string.h</code><span><code>strcmp()</code> for the password</span></li>
+              <li><code>stdlib.h</code><span><code>atof()</code> turns text into floats</span></li>
+            </ul>
+            <div class="libraries-note">
+              <span class="note-index">No OS.</span>
+              <p>32 KB of flash, 2 KB of SRAM and a single loop. The whole program is smaller than one photo from your phone.</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section notes" id="notes">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-label"><span>06</span> Notes</p>
+          <div class="section-intro">
+            <h2>Questions people <em>actually ask.</em></h2>
+            <p>Short answers for the demo table — plus the original study guide and the sketch, ready to download.</p>
+          </div>
+        </div>
+
+        <div class="notes-grid">
+          <div class="downloads reveal">
+            <p class="mono-label">Take it with you</p>
+            <a class="download" href="assets/arduino-study-guide.pdf" download>
+              <span class="file-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M6 2h8l4 4v16H6z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M14 2v5h5M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              </span>
+              <span class="download-text"><strong>Project study guide</strong><small>Arabic · wiring appendix · viva questions</small></span>
+              <span class="download-meta">PDF<br><span>280 KB</span></span>
+              <span class="download-arrow" aria-hidden="true"><svg class="icon-arrow arrow-se" viewBox="0 0 12 12"><path d="M2.5 2.5 9.5 9.5M9.5 4v5.5H4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </a>
+            <a class="download" href="assets/smart_mini_computer.ino" download>
+              <span class="file-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M8 6 2 12l6 6M16 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="download-text"><strong>Arduino sketch</strong><small>Full C++ source · all six states</small></span>
+              <span class="download-meta">INO<br><span>5.7 KB</span></span>
+              <span class="download-arrow" aria-hidden="true"><svg class="icon-arrow arrow-se" viewBox="0 0 12 12"><path d="M2.5 2.5 9.5 9.5M9.5 4v5.5H4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </a>
+            <p class="download-note">The guide is a team study document, not a polished manual. The sketch is the exact version used for the demo.</p>
+          </div>
+
+          <div class="accordion reveal">
+            <div class="acc-item">
+              <button class="acc-trigger" type="button" aria-expanded="false" aria-controls="acc1">
+                <span>Why the Arduino UNO?</span><span class="acc-icon" aria-hidden="true"></span>
+              </button>
+              <div class="acc-panel" id="acc1"><p>It has enough digital pins for the keypad, LEDs, buzzer and servo, plus dedicated I²C pins on A4/A5. The libraries are mature and the board is easy to replace if something goes wrong.</p></div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-trigger" type="button" aria-expanded="false" aria-controls="acc2">
+                <span>How do 12 keys fit on only 7 wires?</span><span class="acc-icon" aria-hidden="true"></span>
+              </button>
+              <div class="acc-panel" id="acc2"><p>The keypad is a matrix: 4 rows and 3 columns. The library scans the grid and finds the intersection that was pressed. Seven wires instead of twelve, and no separate power pin.</p></div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-trigger" type="button" aria-expanded="false" aria-controls="acc3">
+                <span>Why use I²C for the display?</span><span class="acc-icon" aria-hidden="true"></span>
+              </button>
+              <div class="acc-panel" id="acc3"><p>A parallel LCD needs a large bundle of wires. The I²C backpack reduces it to four: VCC, GND, SDA and SCL. On the UNO, SDA and SCL are A4 and A5.</p></div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-trigger" type="button" aria-expanded="false" aria-controls="acc4">
+                <span>Why a servo instead of a DC motor?</span><span class="acc-icon" aria-hidden="true"></span>
+              </button>
+              <div class="acc-panel" id="acc4"><p>A lock needs two repeatable positions, not continuous rotation. The servo holds 30° for closed and 120° for open, and the code can move it to either angle directly.</p></div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-trigger" type="button" aria-expanded="false" aria-controls="acc5">
+                <span>What happens on a wrong password?</span><span class="acc-icon" aria-hidden="true"></span>
+              </button>
+              <div class="acc-panel" id="acc5"><p>The LCD shows “Access Denied”, the red LED turns on, and the buzzer beeps three times at 2 kHz. The servo stays at 30° — the door never opens. The system then returns to password entry.</p></div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-trigger" type="button" aria-expanded="false" aria-controls="acc6">
+                <span>What would you improve next?</span><span class="acc-icon" aria-hidden="true"></span>
+              </button>
+              <div class="acc-panel" id="acc6"><p>Store the password in EEPROM, limit failed attempts, replace blocking <code>delay()</code> calls with <code>millis()</code>, and add a proper driver stage for the buzzer. A real lock would also need a fail-safe mechanism.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-top">
+      <div>
+        <p class="footer-eyebrow">Embedded Systems Project · 2026</p>
+        <h2>Small board.<br><em>Big job.</em></h2>
+      </div>
+      <div class="footer-actions">
+        <a class="btn btn-footer" href="https://github.com/seifmomo/smart-mini-computer" target="_blank" rel="noopener">View the repository <svg class="icon-arrow arrow-ne" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="footer-link" href="assets/arduino-study-guide.pdf" download>Download study guide</a>
+        <a class="footer-link" href="#top">Back to top ↑</a>
+      </div>
+    </div>
+    <div class="footer-mark" aria-hidden="true">SMC<span>—01</span></div>
+    <div class="footer-bottom">
+      <p>Arduino UNO R3 · ATmega328P · C/C++</p>
+      <p>Simulator is a browser replica, not the real firmware.</p>
+      <p>Hand-coded HTML, CSS &amp; JS. No frameworks.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
